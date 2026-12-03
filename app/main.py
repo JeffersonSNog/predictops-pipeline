@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-import mlflow.sklearn
+from pathlib import Path
+import os
 from pydantic import BaseModel, Field
 import pandas as pd
 from src.preprocess import encode_type, engineer_features
@@ -8,14 +9,16 @@ from datetime import datetime
 from typing import Literal
 import joblib
 
+MODEL_DIR = Path(os.getenv("MODEL_DIR", Path(__file__).resolve().parent.parent / "models"))
+
 model = None
 scaler = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global model, scaler
-    scaler = joblib.load("mlruns/185296854917139986/2e7d81a853b643de99cda002a82cb395/artifacts/scaler.pkl")
-    model = mlflow.sklearn.load_model("mlruns/185296854917139986/2e7d81a853b643de99cda002a82cb395/artifacts/model")
+    scaler = joblib.load(MODEL_DIR / "scaler.pkl")
+    model = joblib.load(MODEL_DIR / "model.pkl")
     yield
 
 app = FastAPI(title="PredictOps API", version="1.0.0", lifespan=lifespan)

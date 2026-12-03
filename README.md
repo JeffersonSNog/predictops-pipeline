@@ -62,12 +62,24 @@ API available at: `http://localhost:8000`
 
 ### Local (without Docker)
 
+Requires Python 3.12 (Linux or WSL).
+
 ```bash
 python -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+
+### Train the model (optional)
+
+The trained model is already in `models/`. To train it again, download `ai4i2020.csv` from the [dataset page](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset), save it as `data/raw/ai4i2020.csv`, and run:
+
+```bash
+python -m src.train
+```
+
+This replaces `models/model.pkl` and `models/scaler.pkl`, and logs the run to MLflow in `mlruns/`.
 
 ### Pull from Docker Hub
 
@@ -139,8 +151,8 @@ Dataset: [AI4I 2020 Predictive Maintenance](https://archive.ics.uci.edu/dataset/
 
 | Workflow | Trigger | Action |
 |---|---|---|
-| CI | push / pull_request | Run unit tests with pytest |
-| CD | push to main | Build and push Docker image to Docker Hub |
+| CI | push / pull_request | Run all tests with pytest |
+| CD | push to main | Build the image, test it, and push it to Docker Hub |
 
 [![CI](https://github.com/JeffersonSNog/predictops-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/JeffersonSNog/predictops-pipeline/actions/workflows/ci.yml)
 [![CD](https://github.com/JeffersonSNog/predictops-pipeline/actions/workflows/cd.yml/badge.svg)](https://github.com/JeffersonSNog/predictops-pipeline/actions/workflows/cd.yml)
@@ -154,13 +166,11 @@ predictops-pipeline/
 ├── .github/workflows/   # CI/CD pipelines
 ├── app/
 │   └── main.py          # FastAPI application
-├── data/
-│   └── raw/             # AI4I 2020 dataset
-├── mlruns/              # MLflow experiment tracking
+├── models/              # Trained model and scaler used by the API
 ├── notebooks/           # Exploratory data analysis
 ├── src/
 │   ├── train.py         # Model training
-│   ├── evaluate.py      # Model evaluation
+│   ├── evaluate.py      # Empty (evaluation runs in train.py)
 │   └── preprocess.py    # Feature engineering
 ├── tests/               # Unit tests
 ├── Dockerfile

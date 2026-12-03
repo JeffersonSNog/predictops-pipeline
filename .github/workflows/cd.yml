@@ -8,12 +8,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: docker build -t jeffersonsnog/predictops-api:latest .
+      - name: Run tests inside the image
+        run: docker run --rm jeffersonsnog/predictops-api:latest python -m pytest tests/
+      - name: Start the API and check it responds
+        run: |
+          docker run -d --name api -p 8000:8000 jeffersonsnog/predictops-api:latest
+          curl --fail --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/health
+          curl --fail -X POST http://localhost:8000/predict -H "Content-Type: application/json"             -d '{"Type":"L","Air_Temperature":298,"Process_Temperature":308,"Rotational_Speed":1500,"Torque":35,"Tool_Wear":5}'
+      - if: failure()
+        run: docker logs api
       - uses: docker/login-action@v4
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: jeffersonsnog/predictops-api:latest
+      - run: docker push jeffersonsnog/predictops-api:latest
