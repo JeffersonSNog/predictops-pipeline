@@ -65,7 +65,7 @@ API available at: `http://localhost:8000`
 Requires Python 3.12 (Linux or WSL).
 
 ```bash
-python -m venv venv
+python3.12 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -124,13 +124,13 @@ Predicts machine failure based on sensor readings.
 ```
 
 ### `GET /model-info`
-Returns champion model metadata.
+Returns the model name and its test scores. `timestamp` is the time of the request.
 
 ```json
 {
   "model_name": "Gradient Boosting",
-  "f1": 0.88,
-  "roc_auc": 0.96,
+  "f1": 0.89,
+  "roc_auc": 0.97,
   "timestamp": "2026-06-25T00:00:00"
 }
 ```
@@ -141,7 +141,7 @@ Returns champion model metadata.
 
 | Model | F1 Score | ROC-AUC |
 |---|---|---|
-| Gradient Boosting ✅ | 0.88 | 0.96 |
+| Gradient Boosting ✅ | 0.89 | 0.97 |
 
 Dataset: [AI4I 2020 Predictive Maintenance](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset) — UCI Machine Learning Repository
 
